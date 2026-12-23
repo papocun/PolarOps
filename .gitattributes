@@ -1,0 +1,2 @@
+# Fixture hashes are checked byte for byte.
+data/fixtures/** text eol=lf

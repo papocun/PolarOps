@@ -1,0 +1,5 @@
+shipment_id,vehicle_id,cargo_type_id,status,origin,destination,planned_eta,current_eta,source_updated_at,data_origin
+SHP-0001,VEH-001,CT-CHILLED,delayed,Harbor Depot,Fresno Cold Store,2026-01-15T12:00:00Z,2026-01-15T15:00:00Z,2026-01-15T08:00:00Z,synthetic
+SHP-0002,VEH-002,CT-CHILLED,planned,Harbor Depot,Fresno Cold Store,2026-01-15T12:00:00Z,2026-01-15T12:00:00Z,2026-01-14T23:00:00Z,synthetic
+SHP-0003,VEH-003,CT-FROZEN,delayed,Harbor Depot,Reno Cold Store,2026-01-15T12:00:00Z,2026-01-15T21:00:00Z,2026-01-15T00:00:00Z,synthetic
+SHP-0007,VEH-004,CT-CHILLED,in_transit,Harbor Depot,Fresno Cold Store,2026-01-15T12:00:00Z,2026-01-15T12:00:00Z,2026-01-15T01:00:00Z,synthetic

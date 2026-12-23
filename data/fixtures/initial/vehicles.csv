@@ -1,0 +1,7 @@
+vehicle_id,registration,source_updated_at,data_origin
+VEH-001,SIM-001,2026-01-15T00:00:00Z,synthetic
+VEH-002,SIM-002,2026-01-15T00:00:00Z,synthetic
+VEH-003,SIM-003,2026-01-15T00:00:00Z,synthetic
+VEH-004,SIM-004,2026-01-15T00:00:00Z,synthetic
+VEH-005,SIM-005,2026-01-15T00:00:00Z,synthetic
+VEH-006,SIM-006,2026-01-15T00:00:00Z,synthetic

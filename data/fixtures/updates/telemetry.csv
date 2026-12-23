@@ -1,0 +1,3 @@
+source_system,source_event_id,shipment_id,sensor_id,event_ts,temperature_c,latitude,longitude,delay_probability,port_congestion_level,risk_classification,data_origin
+sim-telematics,,SHP-0001,probe-a,2026-01-15T00:00:00Z,3.14,33.99050,-118.00450,0.106,,Low Risk,synthetic
+sim-telematics,,SHP-0001,probe-a,2026-01-15T01:00:00Z,5.24,34.50353,-117.99216,0.072,,Low Risk,synthetic
