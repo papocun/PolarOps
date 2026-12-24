@@ -1,0 +1,7 @@
+Driver breaks and parking (synthetic)
+
+A driver takes a break of 45 minutes after four and a half hours of driving.
+
+During a break the trailer is parked in a lit area and the refrigeration unit stays on.
+
+A driver does not leave a loaded trailer unattended overnight outside a depot.

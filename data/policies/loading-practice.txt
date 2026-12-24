@@ -1,0 +1,9 @@
+Loading practice (synthetic)
+
+Pallets are loaded so that air can move along the floor and above the load. Nothing is
+stacked against the front bulkhead.
+
+The refrigeration unit is switched off while the doors are open at a warm loading bay and
+switched on again as soon as the doors close.
+
+The loader records the number of pallets and the seal number on the delivery note.

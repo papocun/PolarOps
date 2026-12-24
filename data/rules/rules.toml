@@ -1,0 +1,27 @@
+# Thresholds are reviewed here, never read from documents at runtime. Each quotes the policy.
+version = 1
+
+[[temperature]]
+id = "chilled-range"
+profile = "chilled"
+min_c = 2.0
+max_c = 8.0
+record_after_minutes = 30
+doc_id = "temperature-policy.md"
+quote = "Chilled produce must be kept between 2 and 8 degrees Celsius during transit."
+duration_quote = "A chilled excursion that lasts longer than 30 minutes must be recorded as an incident."
+
+[[temperature]]
+id = "frozen-range"
+profile = "frozen"
+max_c = -18.0
+record_after_minutes = 15
+doc_id = "temperature-policy.md"
+quote = "Frozen goods must be kept at minus 18 degrees Celsius or colder during transit."
+duration_quote = "A frozen excursion that lasts longer than 15 minutes must be recorded as an incident."
+
+[delay]
+id = "late-arrival"
+minutes = 60
+doc_id = "delay-escalation.txt"
+quote = "A shipment is late when its current estimated arrival is more than 60 minutes after its planned arrival."

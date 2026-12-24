@@ -1,0 +1,20 @@
+name: polarops
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04
+    environment:
+      # Set ACCEPT_EULA=Y in .env only after reading and accepting the SQL Server license.
+      ACCEPT_EULA: ${ACCEPT_EULA:?read the SQL Server license, then set ACCEPT_EULA in .env}
+      MSSQL_SA_PASSWORD: ${SQL_ADMIN_PASSWORD:?set SQL_ADMIN_PASSWORD in .env}
+      MSSQL_PID: Developer
+      # Leaves room for the embedding model on a 16 GB machine.
+      MSSQL_MEMORY_LIMIT_MB: 2048
+    ports:
+      # Localhost only: nothing on the network can reach the database.
+      - "127.0.0.1:${SQL_SERVER_PORT:-1433}:1433"
+    volumes:
+      - mssql-data:/var/opt/mssql
+
+volumes:
+  mssql-data:

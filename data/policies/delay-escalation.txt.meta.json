@@ -1,0 +1,10 @@
+{
+  "title": "Delay escalation procedure",
+  "version": "2",
+  "effective_from": "2026-01-01",
+  "cargo_types": [
+    "CT-CHILLED",
+    "CT-FROZEN"
+  ],
+  "synthetic": true
+}

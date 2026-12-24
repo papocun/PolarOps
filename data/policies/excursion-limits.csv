@@ -1,0 +1,5 @@
+cargo_type,excursion_minutes,action,decision_owner
+CT-CHILLED,30,record incident,quality desk
+CT-CHILLED,120,hold load at arrival,quality desk
+CT-FROZEN,15,record incident,quality desk
+CT-FROZEN,60,hold load at arrival,quality desk

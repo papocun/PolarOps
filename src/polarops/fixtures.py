@@ -1,4 +1,4 @@
-"""Seeded synthetic source feeds for every Phase 02 scenario.
+"""Seeded synthetic source feeds for every ingestion scenario.
 
 python -m polarops.fixtures data/fixtures
 
@@ -128,7 +128,7 @@ def generate(out_dir: Path, seed: int = DEFAULT_SEED, base_time: datetime = DEFA
 
     first = [event("SHP-0001", h, 3.0) for h in range(6)]
     first.append(event("SHP-0001", 2, 3.0, sensor="probe-b"))
-    # Breach readings sit far outside any plausible limit; the policies come in Phase 04.
+    # Breach readings sit far outside any plausible limit; the limits live in the policy documents.
     first += [event("SHP-0002", h, 35.0 if h >= 4 else 3.0) for h in range(6)]
     first += [event("SHP-0003", h, -20.0) for h in range(4)]
     first += [event("SHP-0004", h, 3.0) for h in range(2)]
@@ -149,7 +149,7 @@ def generate(out_dir: Path, seed: int = DEFAULT_SEED, base_time: datetime = DEFA
     ]
 
     late_vehicle = vehicles[0] | {"vehicle_id": "VEH-007", "registration": "SIM-007"}
-    # Invented rows in the shape of the external dataset, so tests never need the real file.
+    # Invented rows in the shape of the external dataset, so the real file is not needed.
     observations = [
         {name: "0.5" for name in REFERENCE_COLUMNS}
         | {

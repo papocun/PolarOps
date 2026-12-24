@@ -1,0 +1,14 @@
+Delay escalation procedure (synthetic)
+
+A shipment is late when its current estimated arrival is more than 60 minutes after its
+planned arrival.
+
+For a late shipment the dispatcher informs the receiving site and records a new
+estimated arrival time. A delay alone is not a quality incident.
+
+If a temperature excursion happens during a delay, the dispatcher informs the quality
+desk within 30 minutes of the first excursion reading, as the temperature breach
+response procedure requires.
+
+Rerouting a vehicle requires approval from a shift supervisor. No system may reroute a
+vehicle or contact a driver without that approval.

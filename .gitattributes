@@ -1,2 +1,8 @@
 # Fixture hashes are checked byte for byte.
 data/fixtures/** text eol=lf
+data/policies/**/*.md text eol=lf
+data/policies/**/*.txt text eol=lf
+data/policies/**/*.csv text eol=lf
+data/policies/**/*.json text eol=lf
+*.pdf binary
+*.xlsx binary

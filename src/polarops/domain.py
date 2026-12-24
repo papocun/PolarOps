@@ -41,6 +41,10 @@ def _iso_date_and_time(value: Any) -> Any:
     raise ValueError("expected an ISO 8601 date and time")
 
 
+def iso(moment: datetime) -> str:
+    return moment.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
 def _as_utc_milliseconds(value: datetime) -> datetime:
     try:
         utc = value.astimezone(UTC)
@@ -51,14 +55,24 @@ def _as_utc_milliseconds(value: datetime) -> datetime:
 
 def _rounded(places: int) -> AfterValidator:
     """Match the column precision, so hashes and keys agree with what is stored."""
-    return AfterValidator(lambda value: round(value, places))
+    # Adding 0.0 turns -0.0 into 0.0.
+    return AfterValidator(lambda value: round(value, places) + 0.0)
 
 
 UtcDatetime = Annotated[
     AwareDatetime, BeforeValidator(_iso_with_zone), AfterValidator(_as_utc_milliseconds)
 ]
 Identifier = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")]
-Text = Annotated[str, StringConstraints(min_length=1, max_length=200)]
+
+
+def _fits_column(value: str) -> str:
+    # nvarchar(200) holds 200 UTF-16 units, not 200 characters.
+    if len(value.encode("utf-16-le")) > 400:
+        raise ValueError("longer than 200 UTF-16 units")
+    return value
+
+
+Text = Annotated[str, StringConstraints(min_length=1, max_length=200), AfterValidator(_fits_column)]
 
 Celsius = Annotated[float, Field(ge=-60, le=70, allow_inf_nan=False), _rounded(2)]
 Latitude = Annotated[float, Field(ge=-90, le=90, allow_inf_nan=False), _rounded(5)]
@@ -79,10 +93,6 @@ class ShipmentStatus(StrEnum):
     DELAYED = "delayed"
     DELIVERED = "delivered"
     CANCELLED = "cancelled"
-
-    @property
-    def is_active(self) -> bool:
-        return self in (ShipmentStatus.IN_TRANSIT, ShipmentStatus.DELAYED)
 
 
 class RiskClassification(StrEnum):

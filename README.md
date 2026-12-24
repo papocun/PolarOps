@@ -1,54 +1,72 @@
 # PolarOps
 
-A local cold-chain logistics and compliance intelligence platform: shipment telemetry, company policy documents, weather and deterministic rules behind a conversational assistant.
+A local cold-chain logistics and compliance intelligence platform. It combines shipment telemetry, company policy documents, weather and deterministic rules behind a conversational assistant. All business data is synthetic.
 
-## Status
+## Features
 
-Work in progress. Available now:
+- Incremental, idempotent CSV ingestion into SQL Server, with conflict quarantine.
+- Read-only semantic views, one least-privilege login per role, parameterized queries.
+- PDF, Markdown, TXT, CSV and XLSX policy parsing with citation references (no OCR).
+- BGE-M3 embeddings, indexed incrementally into a local store or Pinecone.
+- Retrieval of the policy version in force on a date.
+- Temperature and delay rules, incidents, approvals and an audit log.
+- A LangGraph assistant on Gemini, with an offline demo mode.
+- A Next.js control tower over a FastAPI layer.
 
-- Validated data contracts for vehicles, cargo types, shipments, telemetry and a reference dataset.
-- A seeded synthetic data generator with fixtures for breach, late, conflicting, out-of-order, invalid and orphan cases.
-- A reproducible CSV dataset audit.
+## Requirements
 
-Planned: incremental ingestion into SQL Server, secured views, document ingestion, vector search, a LangGraph agent and a Streamlit dashboard.
-
-All business data here is synthetic.
+Python 3.13, [uv](https://docs.astral.sh/uv/), Node 20 or newer, Docker, and ODBC Driver 17 or 18 for SQL Server. The embedding model is about 2.3 GB and downloads once.
 
 ## Setup
 
-Needs Python 3.13 and [uv](https://docs.astral.sh/uv/).
+Copy `.env.example` to `.env`. Read the SQL Server license, set `ACCEPT_EULA=Y`, and set a different strong password (8 characters or more, mixed types) for each of the six `SQL_*_PASSWORD` entries.
 
 ```
-uv sync
-uv run pytest
-uv run ruff check .
-uv run mypy
+uv sync --group embeddings
+docker compose up -d
+uv run python -m polarops.db
+uv run python -m polarops.ingest load vehicles data/fixtures/initial/vehicles.csv --source-system sim-telematics
+uv run python -m polarops.ingest load cargo_types data/fixtures/initial/cargo_types.csv --source-system sim-telematics
+uv run python -m polarops.ingest load shipments data/fixtures/initial/shipments.csv --source-system sim-telematics
+uv run python -m polarops.ingest load telemetry data/fixtures/initial/telemetry.csv --source-system sim-telematics
+uv run python -m polarops.index data/policies
+uv run python -m polarops.incidents
+uv run python -m polarops.api
 ```
 
-Regenerate the fixtures:
+In a second terminal, then open http://127.0.0.1:3000:
 
 ```
-uv run python -m polarops.fixtures data/fixtures
+cd web
+npm install
+npm run build
+npm run start
 ```
 
-Audit a CSV file:
+`data/fixtures/appended` and `data/fixtures/updates` hold later batches for trying incremental loads. `uv run python -m polarops.fixtures data/fixtures` regenerates all of them.
+
+## Live services
+
+Without these, the assistant runs as an offline demo (no language model, no weather):
 
 ```
-uv run python -m polarops.dataset_audit data/raw/your-file.csv audit.md
+LIVE_CALLS_ENABLED=true
+GEMINI_API_KEY=your-key
 ```
 
-## Configuration
+Free-tier Gemini input may be used by Google, so send only synthetic data. For Pinecone, set `VECTOR_STORE=pinecone`, `PINECONE_API_KEY` and `PINECONE_INDEX_NAME` (an existing dense index, 1024, cosine), and index with `--store pinecone`.
 
-Settings and credentials go in a local `.env` file, which git ignores. No credentials are needed to run the tests.
+Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC-BY 4.0).
 
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `src/polarops/` | application code |
-| `tests/` | automated tests |
-| `data/fixtures/` | synthetic input files |
-| `prompts/` | versioned assistant prompts |
+| `src/polarops/` | Python backend |
+| `web/` | Next.js frontend |
+| `migrations/` | database schema |
+| `prompts/` | assistant prompts |
+| `data/` | synthetic data, policies and rules |
 
 ## Author
 

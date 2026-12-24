@@ -1,0 +1,10 @@
+{
+  "title": "Excursion limits",
+  "version": "1",
+  "effective_from": "2026-01-01",
+  "cargo_types": [
+    "CT-CHILLED",
+    "CT-FROZEN"
+  ],
+  "synthetic": true
+}
