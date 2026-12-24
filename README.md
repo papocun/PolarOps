@@ -95,48 +95,6 @@ A shipment is late when its estimated arrival is more than 60 minutes after plan
 
 **Local only.** The web app refuses requests that are not addressed to `localhost` or `127.0.0.1`.
 
-## Run it
-
-You need Python 3.13, [uv](https://docs.astral.sh/uv/), Node 20 or newer, Docker and ODBC Driver 17 or 18 for SQL Server. The embedding model is about 2.3 GB and downloads once.
-
-Copy `.env.example` to `.env`. Read the SQL Server license, set `ACCEPT_EULA=Y`, and set a different strong password (8 characters or more, mixed types) for each of the six `SQL_*_PASSWORD` entries.
-
-```
-uv sync --group embeddings
-docker compose up -d
-uv run python -m polarops.db
-uv run python -m polarops.ingest load vehicles data/fixtures/initial/vehicles.csv --source-system sim-telematics
-uv run python -m polarops.ingest load cargo_types data/fixtures/initial/cargo_types.csv --source-system sim-telematics
-uv run python -m polarops.ingest load shipments data/fixtures/initial/shipments.csv --source-system sim-telematics
-uv run python -m polarops.ingest load telemetry data/fixtures/initial/telemetry.csv --source-system sim-telematics
-uv run python -m polarops.index data/policies
-uv run python -m polarops.incidents
-uv run python -m polarops.api
-```
-
-In a second terminal, run these and then open http://127.0.0.1:3000:
-
-```
-cd web
-npm install
-npm run build
-npm run start
-```
-
-`data/fixtures/appended` and `data/fixtures/updates` hold later batches for trying incremental loads. `uv run python -m polarops.fixtures data/fixtures` regenerates all of them.
-
-### Live services (optional)
-
-Without these, the assistant runs as an offline demo with no language model and no weather.
-
-```
-LIVE_CALLS_ENABLED=true
-GEMINI_API_KEY=your-key
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
-
-Google may use free-tier Gemini input, so send only synthetic data. For Pinecone, set `VECTOR_STORE=pinecone`, `PINECONE_API_KEY` and `PINECONE_INDEX_NAME` (an existing dense index, 1024 dimensions, cosine), and index with `--store pinecone`.
-
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC-BY 4.0).
 
 ## Limits
