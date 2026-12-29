@@ -57,6 +57,7 @@ class AppSettings(BaseSettings):
     )
 
     live_calls_enabled: bool = False
+    ollama_model: str = Field(default="", pattern=r"^(?:[A-Za-z0-9_.:/-]+)?$")
     gemini_api_key: SecretStr = SecretStr("")
     gemini_model: str = "gemini-3.5-flash-lite"
     gemini_max_requests: int = Field(default=200, ge=1, le=1000)

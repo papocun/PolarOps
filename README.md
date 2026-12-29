@@ -22,6 +22,13 @@ Click the diagram to enlarge it.
 
 ## Screens
 
+### Local Dispatch model
+
+Start Ollama with `OLLAMA_NO_CLOUD=1` and a locally installed model. Set
+`OLLAMA_MODEL` in PolarOps' `.env` to its exact tag from `ollama list`.
+Keep `LIVE_CALLS_ENABLED=false` and `VECTOR_STORE=local` for offline operation.
+Both Dispatch and `python -m polarops.agent "Status of SHP-0001?"` use that model.
+
 ### Incidents
 
 The breach, the rule it broke and the response that policy requires.
