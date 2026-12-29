@@ -16,6 +16,8 @@ from fastapi import FastAPI, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from polarops import audit, incidents, rules
 from polarops.agent import Services, build
@@ -78,6 +80,22 @@ async def local_writes_only(
 async def failed(_: Request, error: Exception) -> JSONResponse:
     # Only the type: a message could carry settings or document text.
     return JSONResponse({"detail": type(error).__name__}, status_code=503)
+
+
+@api.get("/health")
+def health() -> JSONResponse:
+    try:
+        with _app().reader.connect() as connection:
+            connection.execute(text("SELECT 1")).scalar_one()
+    except SQLAlchemyError:
+        return JSONResponse(
+            {"status": "unavailable", "database": "unavailable"},
+            status_code=503,
+            headers={"Cache-Control": "no-store"},
+        )
+    return JSONResponse(
+        {"status": "ok", "database": "ok"}, headers={"Cache-Control": "no-store"}
+    )
 
 
 @api.get("/api/status")

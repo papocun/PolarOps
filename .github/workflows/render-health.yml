@@ -1,0 +1,21 @@
+name: Render database health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions: {}
+
+jobs:
+  check:
+    if: ${{ vars.RENDER_HEALTH_URL != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the API can query its database
+        env:
+          HEALTH_URL: ${{ vars.RENDER_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --max-time 45 --proto '=https' "$HEALTH_URL" |
+            jq -e '.status == "ok" and .database == "ok"'
