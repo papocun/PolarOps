@@ -162,6 +162,15 @@ class OfflineDemo:
             return {"intent": "other", "tool_calls": [], "clarification": ""}
         found = re.search(r"SHP-\d+", question, re.I)
         calls: list[dict[str, str]] = []
+        ambiguous = re.search(r"कल वाली गाड़ी|कल की गाड़ी|\bkal (?:wali|ki) (?:gaadi|gadi)\b", lower)
+        if ambiguous and not found:
+            prior = json.dumps(data.get("earlier_turns", []))
+            candidates = list(dict.fromkeys(re.findall(r"SHP-\d+", prior, re.I)))
+            options = " (" + ", ".join(candidates) + ")" if candidates else ""
+            return {
+                "intent": "shipment", "tool_calls": [],
+                "clarification": f"किस shipment की बात कर रहे हैं{options}?",
+            }
         if found:
             shipment = found.group(0).upper()
             calls.append({"tool": "shipment", "shipment_id": shipment})
