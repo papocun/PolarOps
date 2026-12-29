@@ -132,3 +132,4 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC-BY 4.0).
 ## Author
 
 Divyanshu (divyanshutiwari281@gmail.com)
+Shivam (sgg86953@gmail.com)
