@@ -5,11 +5,14 @@ import hashlib
 import io
 import os
 import re
+import shutil
+import subprocess
 import unicodedata
 import zipfile
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from time import monotonic
 from typing import Any
 
@@ -251,6 +254,30 @@ def _xlsx(data: bytes) -> Parsed:
     return blocks, warnings
 
 
+def _ocr_page(data: bytes, number: int, deadline: float) -> str:
+    renderer = shutil.which("pdftoppm")
+    recognizer = shutil.which("tesseract")
+    if not renderer or not recognizer:
+        raise _Refused("ocr_unavailable")
+    try:
+        with TemporaryDirectory() as directory:
+            prefix = str(Path(directory) / "page")
+            subprocess.run(
+                [renderer, "-f", str(number), "-l", str(number), "-singlefile",
+                 "-scale-to", "2400", "-gray", "-", prefix],
+                input=data, capture_output=True, check=True, timeout=max(0, deadline - monotonic()),
+            )
+            result = subprocess.run(
+                [recognizer, prefix + ".pgm", "stdout"],
+                capture_output=True, check=True, timeout=max(0, deadline - monotonic()),
+            )
+            return result.stdout.decode("utf-8").strip()
+    except subprocess.TimeoutExpired:
+        raise _Refused("too_large") from None
+    except (OSError, subprocess.CalledProcessError, UnicodeError):
+        raise _Refused("ocr_failed") from None
+
+
 def _pdf(data: bytes) -> Parsed:
     reader = PdfReader(io.BytesIO(data))
     if reader.is_encrypted:
@@ -265,11 +292,24 @@ def _pdf(data: bytes) -> Parsed:
         if monotonic() >= deadline:
             raise _Refused("too_large")
         text = (page.extract_text() or "").strip()
+        if not text:
+            try:
+                text = _ocr_page(data, number, deadline)
+            except _Refused as error:
+                if error.kind == "too_large":
+                    raise
+                warnings.append(f"page {number}: {error.kind}")
+                continue
+            if text:
+                warnings.append(f"page {number}: text recognized by OCR")
         if text:
             blocks.append(Block(budget.spend(text), page=number))
         else:
             warnings.append(f"page {number}: no extractable text")
     if not blocks and warnings:
+        for kind in ("ocr_unavailable", "ocr_failed"):
+            if any(warning.endswith(kind) for warning in warnings):
+                raise _Refused(kind)
         raise _Refused("no_text")
     return blocks, warnings
 

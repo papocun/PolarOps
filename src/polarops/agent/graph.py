@@ -63,9 +63,10 @@ ANSWER_SCHEMA: dict[str, Any] = {
 }
 
 
-def prompt(*names: str) -> str:
+def prompt(*names: str, version: int = 2) -> str:
     return "\n\n".join(
-        (ROOT / "prompts" / f"{name}.v1.md").read_text(encoding="utf-8") for name in names
+        (ROOT / "prompts" / f"{name}.v{version if name in ('intent', 'tool_selection') else 1}.md")
+        .read_text(encoding="utf-8") for name in names
     )
 
 
@@ -190,7 +191,13 @@ class Agent:
         room = MAX_TOOL_CALLS - len(state["trace"])
         if len(calls) > room:
             context.gaps.append(f"stopped at the limit of {MAX_TOOL_CALLS} tool calls")
-        clarification = "" if context.evidence else str(reply.get("clarification") or "")
+        clarification = str(reply.get("clarification") or "")
+        if clarification:
+            turn = {"question": state["question"], "answer": clarification}
+            return {
+                "calls": [], "plans": state["plans"] + 1, "clarification": clarification,
+                "history": [*state.get("history", []), turn][-HISTORY:],
+            }
         return {"calls": calls[:room], "plans": state["plans"] + 1, "clarification": clarification}
 
     def _route(self, state: State) -> str:

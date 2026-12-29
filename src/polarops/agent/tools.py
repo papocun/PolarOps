@@ -132,7 +132,7 @@ class Toolbox:
                 "I",
                 "incident",
                 f"incident {r['incident_id']} on {r['shipment_id']}: {r['rule_id']} "
-                f"({r['severity']}) since {r['opened_at']}",
+                f"({r['severity']}) on probe {r['sensor_id']} since {r['opened_at']}",
             )
             for r in result.rows
         ]

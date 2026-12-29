@@ -22,6 +22,18 @@ Click the diagram to enlarge it.
 
 ## Screens
 
+### Local Dispatch model
+
+Start Ollama with `OLLAMA_NO_CLOUD=1` and a locally installed model. Set
+`OLLAMA_MODEL` in PolarOps' `.env` to its exact tag from `ollama list`.
+Keep `LIVE_CALLS_ENABLED=false` and `VECTOR_STORE=local` for offline operation.
+Both Dispatch and `python -m polarops.agent "Status of SHP-0001?"` use that model.
+
+Compare v1 and v2 on the same synthetic dispatch questions with
+`python -m polarops.agent.evaluate --model YOUR_LOCAL_TAG`. Run without
+`--model` for a scripted routing and citation smoke test. The scripted demo
+ignores prompt wording, so its scores cannot measure model improvements.
+
 ### Incidents
 
 The breach, the rule it broke and the response that policy requires.
@@ -100,7 +112,9 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC-BY 4.0).
 ## Limits
 
 - All business data is made up.
-- Scanned documents are not read (no OCR).
+- Scanned PDF pages use local Poppler (`pdftoppm`) and Tesseract with English language
+  data. Put both executables on PATH before indexing. Recognized text keeps its PDF page
+  citation. Mixed PDFs keep readable pages and report any skipped pages.
 - Approved actions are simulated.
 - There is no live sensor feed. Data arrives in CSV batches.
 

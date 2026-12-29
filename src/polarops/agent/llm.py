@@ -104,6 +104,39 @@ class Gemini:
         return reply
 
 
+class Ollama:
+    """Use an installed model on the local Ollama server."""
+
+    def __init__(self, model: str) -> None:
+        if "cloud" in model.lower():
+            raise LLMError("choose a locally installed Ollama model")
+        self.name = model
+
+    def generate(self, system: str, content: str, schema: dict[str, Any]) -> dict[str, Any]:
+        import httpx
+
+        if len(system) + len(content) > MAX_INPUT_CHARS:
+            raise LLMError("the request is over the input limit")
+        payload = {
+            "model": self.name,
+            "system": system,
+            "prompt": content,
+            "format": schema,
+            "stream": False,
+            "options": {"temperature": 0, "num_predict": MAX_OUTPUT_TOKENS},
+        }
+        try:
+            with httpx.Client(trust_env=False, timeout=90) as client:
+                response = client.post("http://127.0.0.1:11434/api/generate", json=payload)
+                response.raise_for_status()
+                reply = json.loads(response.json()["response"])
+        except (httpx.HTTPError, ValueError, TypeError, KeyError) as error:
+            raise LLMError(f"Local Ollama request failed: {type(error).__name__}") from None
+        if not isinstance(reply, dict):
+            raise LLMError("Ollama returned an unexpected shape")
+        return reply
+
+
 class OfflineDemo:
     """Keyword routing and a fixed summary, so the app runs without a key. Not a model."""
 
@@ -119,7 +152,7 @@ class OfflineDemo:
             + "".join(f" [{i}]" for i in ids[:6]),
             "answered": bool(ids),
             "recommendations": [],
-            "missing": ["A written assessment needs Gemini."],
+            "missing": ["A written assessment needs a configured language model."],
         }
 
     def _plan(self, data: dict[str, Any]) -> dict[str, Any]:
@@ -129,6 +162,15 @@ class OfflineDemo:
             return {"intent": "other", "tool_calls": [], "clarification": ""}
         found = re.search(r"SHP-\d+", question, re.I)
         calls: list[dict[str, str]] = []
+        ambiguous = re.search(r"कल वाली गाड़ी|कल की गाड़ी|\bkal (?:wali|ki) (?:gaadi|gadi)\b", lower)
+        if ambiguous and not found:
+            prior = json.dumps(data.get("earlier_turns", []))
+            candidates = list(dict.fromkeys(re.findall(r"SHP-\d+", prior, re.I)))
+            options = " (" + ", ".join(candidates) + ")" if candidates else ""
+            return {
+                "intent": "shipment", "tool_calls": [],
+                "clarification": f"किस shipment की बात कर रहे हैं{options}?",
+            }
         if found:
             shipment = found.group(0).upper()
             calls.append({"tool": "shipment", "shipment_id": shipment})
@@ -159,6 +201,8 @@ def _policy_query(question: str) -> str:
 
 def provider(settings: AppSettings) -> LLM:
     """Gemini when live calls are on and a key is set; otherwise the labelled offline demo."""
+    if settings.ollama_model:
+        return Ollama(settings.ollama_model)
     if settings.live_calls_enabled and settings.gemini_api_key.get_secret_value():
         return Gemini(settings)
     return OfflineDemo()

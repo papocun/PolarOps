@@ -1,0 +1,6 @@
+shipment_id,vehicle_id,cargo_type_id,status,origin,destination,planned_eta,current_eta,source_updated_at,data_origin
+SHP-0101,VEH-101,CT-CHILLED,in_transit,Salinas Packing House,San Jose Cold Store,2026-01-15T12:00:00Z,2026-01-15T12:00:00Z,2026-01-15T06:15:00Z,synthetic
+SHP-0102,VEH-102,CT-FROZEN,delayed,Oakland Freezer Depot,Sacramento Distribution,2026-01-15T12:00:00Z,2026-01-15T13:35:00Z,2026-01-15T06:15:00Z,synthetic
+SHP-0103,VEH-103,CT-CHILLED,in_transit,Bakersfield Produce Hub,Visalia Receiving,2026-01-15T12:00:00Z,2026-01-15T12:00:00Z,2026-01-15T06:15:00Z,synthetic
+SHP-0104,VEH-104,CT-FROZEN,delayed,Fresno Freezer Depot,Merced Warehouse,2026-01-15T12:00:00Z,2026-01-15T13:20:00Z,2026-01-15T06:15:00Z,synthetic
+SHP-0105,VEH-105,CT-CHILLED,in_transit,Modesto Dairy Depot,Stockton Cold Store,2026-01-15T12:00:00Z,2026-01-15T12:00:00Z,2026-01-15T06:15:00Z,synthetic
