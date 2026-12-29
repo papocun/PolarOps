@@ -12,8 +12,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def rows(name):
-    with (ROOT / "data/fixtures/initial" / f"{name}.csv").open(encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+    fixtures = ROOT / "data/fixtures"
+    paths = [fixtures / "initial" / f"{name}.csv"]
+    supplement = fixtures / "dashboard" / f"{name}.csv"
+    if supplement.exists():
+        paths.append(supplement)
+    result = []
+    for path in paths:
+        with path.open(encoding="utf-8", newline="") as stream:
+            result.extend(csv.DictReader(stream))
+    return result
 
 
 def main():

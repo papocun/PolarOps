@@ -47,12 +47,17 @@ async def lifespan(_):
         records += [
             ("config", "status", status),
             ("config", "response", seed["/incidents"]["response_policy"]),
-            ("config", "generated_at", seed["/fleet"]["generated_at"]),
         ]
         with conn.cursor() as cur:
             cur.executemany(
                 "INSERT INTO public_demo VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
                 [(kind, key, Jsonb(value)) for kind, key, value in records],
+            )
+            cur.execute(
+                """INSERT INTO public_demo VALUES ('config','generated_at',%s)
+                   ON CONFLICT (kind,id) DO UPDATE SET body=EXCLUDED.body
+                   WHERE public_demo.body < EXCLUDED.body""",
+                (Jsonb(seed["/fleet"]["generated_at"]),),
             )
     yield
 
