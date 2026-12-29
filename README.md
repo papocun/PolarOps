@@ -29,6 +29,11 @@ Start Ollama with `OLLAMA_NO_CLOUD=1` and a locally installed model. Set
 Keep `LIVE_CALLS_ENABLED=false` and `VECTOR_STORE=local` for offline operation.
 Both Dispatch and `python -m polarops.agent "Status of SHP-0001?"` use that model.
 
+Compare v1 and v2 on the same synthetic dispatch questions with
+`python -m polarops.agent.evaluate --model YOUR_LOCAL_TAG`. Run without
+`--model` for a scripted routing and citation smoke test. The scripted demo
+ignores prompt wording, so its scores cannot measure model improvements.
+
 ### Incidents
 
 The breach, the rule it broke and the response that policy requires.
