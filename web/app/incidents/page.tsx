@@ -118,6 +118,21 @@ function Detail({ incident: i, queue, onDecided }: { incident: Incident; queue: 
           {shipment && <Trace readings={shipment.history} limits={shipment.limits} height={200} />}
         </div>
       </Panel>
+      <Panel title="Shift handover" aside={`Incident #${i.incident_id}`}>
+        <div className="panel-body space-y-2">
+          <p>{i.shipment_id}, probe {i.sensor_id}. {e
+            ? `Recorded ${e.min_c} to ${e.max_c} °C across ${e.readings} readings over ${e.minutes} minutes.`
+            : "The matching excursion readings are unavailable."} [Incident #{i.incident_id}]</p>
+          <p>{i.limits?.allowed ?? "Limit unavailable"} [{i.rule_id} v{i.rule_version}].
+            {Boolean(i.policy_unverified) && " Policy citation unverified."}</p>
+          <p>{queue.response_policy
+            ? `Next shift: ${queue.response_policy} [breach-response.pdf]`
+            : "The response policy is unavailable. Confirm the next step with the shift lead."}</p>
+          <Link className="text-signal underline" href={`/dispatch?q=${encodeURIComponent(
+            `Draft a cited shift handover for ${i.shipment_id}, incident #${i.incident_id}, probe ${i.sensor_id}, opened ${i.opened_at}. Include the recorded temperature, duration, ${i.rule_id} and the next step supported by the response policy. Flag missing evidence.`
+          )}`}>Draft handover in Dispatch</Link>
+        </div>
+      </Panel>
       <Panel title="Compliance rule" aside={`${i.rule_id} v${i.rule_version}`}>
         <div className="panel-body space-y-2">
           <p>{i.limits?.quote}</p>

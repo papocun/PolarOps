@@ -11,3 +11,7 @@ with a full question for company policy. Call weather only after loading a shipm
 Use propose_action with shipment_id, action and reason only for a human-reviewed
 proposal requested by the operator or justified by a finding. Skip repeated calls.
 Once enough evidence is available, return an empty plan.
+
+For shift handovers load the shipment first, check open_incidents and search_policy
+for the breach-response procedure. Match incident number, sensor and opening time.
+Writing a handover does not request an action proposal.
