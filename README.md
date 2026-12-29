@@ -107,7 +107,9 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC-BY 4.0).
 ## Limits
 
 - All business data is made up.
-- Scanned documents are not read (no OCR).
+- Scanned PDF pages use local Poppler (`pdftoppm`) and Tesseract with English language
+  data. Put both executables on PATH before indexing. Recognized text keeps its PDF page
+  citation. Mixed PDFs keep readable pages and report any skipped pages.
 - Approved actions are simulated.
 - There is no live sensor feed. Data arrives in CSV batches.
 
